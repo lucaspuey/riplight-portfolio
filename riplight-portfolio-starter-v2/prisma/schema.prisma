@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(uuid())
+  email     String     @unique
+  createdAt DateTime   @default(now())
+  portfolios Portfolio[]
+}
+
+model Portfolio {
+  id        String     @id @default(uuid())
+  userId    String
+  name      String     @default("Principal")
+  createdAt DateTime   @default(now())
+  user      User       @relation(fields: [userId], references: [id])
+  positions Position[]
+}
+
+model Position {
+  id          String     @id @default(uuid())
+  portfolioId String
+  symbol      String
+  type        String
+  currency    String
+  quantity    Decimal    @db.Numeric(20,8)
+  entryPrice  Decimal    @db.Numeric(20,8)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  portfolio   Portfolio  @relation(fields: [portfolioId], references: [id])
+  @@index([portfolioId])
+  @@index([symbol])
+}
+
+model Alert {
+  id          String     @id @default(uuid())
+  portfolioId String
+  symbol      String
+  rule        String
+  threshold   Decimal    @db.Numeric(20,8)
+  active      Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  portfolio   Portfolio  @relation(fields: [portfolioId], references: [id])
+  @@index([portfolioId])
+}
